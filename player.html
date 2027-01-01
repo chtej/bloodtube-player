@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#000;overflow:hidden}</style></head><body><script>
+'use strict';
+// Gives YouTube's embedded player a web origin and relays its messages.
+const yt='https://www.youtube.com', q=new URLSearchParams(location.search), id=q.get('v')||'';
+if(/^[\w-]{11}$/.test(id)){
+  const f=document.createElement('iframe');
+  f.allow='autoplay; encrypted-media; fullscreen'; f.referrerPolicy='strict-origin-when-cross-origin';
+  f.src=yt+'/embed/'+id+'?enablejsapi=1&autoplay=1&playsinline=1&start='+(parseInt(q.get('start'))||0)+'&origin='+encodeURIComponent(location.origin)+(q.get('cc')==='1'?'&cc_load_policy=1':'')+(q.get('mute')==='1'?'&mute=1':'');
+  addEventListener('message',e=>{
+    if(e.source===parent && parent!==window) f.contentWindow.postMessage(e.data,yt);
+    else if(e.source===f.contentWindow && e.origin===yt) parent.postMessage(e.data,'*');
+  });
+  f.onload=()=>parent.postMessage('{"event":"relayLoaded"}','*');
+  document.body.appendChild(f);
+}
+</script></body></html>
